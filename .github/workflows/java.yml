@@ -1,0 +1,29 @@
+# Simpel CI: bygger projektet og kører alle tests ved push og pull request til master
+name: Java CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1) Hent koden fra GitHub
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2) Installer Java 21 (samme version som i pom.xml)
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # 3) Byg og kør alle tests (testene bruger H2 i hukommelsen, så der skal ingen database til)
+      - name: Build and test with Maven
+        run: ./mvnw -B verify
