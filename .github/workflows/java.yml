@@ -24,6 +24,10 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # 3) Byg og kør alle tests (testene bruger H2 i hukommelsen, så der skal ingen database til)
+      # 3) Gør Maven-wrapperen kørbar (git mister nogle gange den ret, især fra Windows/Mac)
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+
+      # 4) Byg og kør alle tests (testene bruger H2 i hukommelsen, så der skal ingen database til)
       - name: Build and test with Maven
         run: ./mvnw -B verify
