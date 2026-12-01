@@ -42,7 +42,8 @@ public class EstimateService {
         List<TimeEstimate> timeEstimates =
                 timeEstimateRepository.findByJobTypeId(jobType.getId());
         if (timeEstimates.isEmpty()){
-            return null; // fx elektriker og VVS - de skal ud og besigtige
+            // fx elektriker og VVS - de skal ud og besigtige, så vi giver ingen pris
+            return createInspectionResponse(jobType, request.getQuantity());
         }
 
         double hoursPerUnit = 0;
@@ -112,5 +113,16 @@ public class EstimateService {
             factor = 2.0;
         }
         return factor;
+    }
+
+    private EstimateResponse createInspectionResponse(JobType jobType, double quantity){
+
+        EstimateResponse response = new EstimateResponse();
+        response.setJobType(jobType.getTitle());
+        response.setQuantity(quantity);
+        response.setNeedsInspection(true);
+        response.setMessage("Vi kan ikke give et sikkert prisoverslag på denne opgave. " +
+                "Vi anbefaler en besigtigelse, så vi kan give dig en præcis pris.");
+        return response;
     }
 }
