@@ -20,6 +20,10 @@ public class Estimate {
     @JoinColumn(name = "job_type_id", nullable = false)
     private JobType jobType;
 
+    // Mængde i jobtypens enhed (fx m²), som kunden har angivet
+    @Column(name = "quantity")
+    private double quantity;
+
     @Column(name = "inputData")
     private String inputData;
 

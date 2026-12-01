@@ -1,0 +1,106 @@
+package com.example.svanernesentreprisebackend;
+
+import com.example.svanernesentreprisebackend.model.*;
+import com.example.svanernesentreprisebackend.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Component
+public class InitData implements CommandLineRunner {
+
+    @Autowired
+    private TradeGroupRepository tradeGroupRepository;
+
+    @Autowired
+    private JobTypeRepository jobTypeRepository;
+
+    @Autowired
+    private TimeEstimateRepository timeEstimateRepository;
+
+    @Autowired
+    private InquiryRepository inquiryRepository;
+
+    @Autowired
+    private CompletedJobRepository completedJobRepository;
+
+    // ... samme for JobType-, TimeEstimate-, Inquiry- og CompletedJobRepository
+
+    @Override
+    public void run(String... args) {
+        if (tradeGroupRepository.count() > 0) {
+            return;
+        }
+
+        // Faggrupper og timepriser (kr. pr. time)
+        TradeGroup toemrer = createTradeGroup("Tømrer", 500);
+        TradeGroup murer = createTradeGroup("Murer", 350);
+        TradeGroup maler = createTradeGroup("Maler", 300);
+        createTradeGroup("Elektriker", 500);
+        createTradeGroup("VVS", 500);
+
+        // Opgavetyper
+        JobType klikgulv = createJobType("Nyt klikgulv", "Nyt klikgulv på eksisterende, plant gulv");
+        // ... Gipsvæg, Gulvfliser i badeværelse, Maling af rum, Pudsning af væg, Fuldspartling
+
+        // Standardtider (timer pr. m²)
+        createTimeEstimate(klikgulv, toemrer, "m²", 1.0);
+        // ... en linje pr. jobtype, se tabellen nedenfor
+
+        // Tidligere opgaver: firmaets timer på de 6 scenarier fra interviewet
+        createCompletedJob(klikgulv, "Klikgulv i værelse, 25 m²", 25, 30, 43500);
+        // ... en linje pr. jobtype, se tabellen nedenfor
+    }
+
+    private TradeGroup createTradeGroup(String name, double hourlyRate) {
+        TradeGroup tradeGroup = new TradeGroup();
+        tradeGroup.setName(name);
+        tradeGroup.setHourlyRate(hourlyRate);
+        return tradeGroupRepository.save(tradeGroup);
+    }
+
+    private JobType createJobType(String title, String description) {
+        JobType jobType = new JobType();
+        jobType.setTitle(title);
+        jobType.setDescription(description);
+        return jobTypeRepository.save(jobType);
+    }
+
+    private void createTimeEstimate(JobType jobType, TradeGroup tradeGroup, String unit, double hoursPerUnit) {
+        TimeEstimate timeEstimate = new TimeEstimate();
+        timeEstimate.setJobType(jobType);
+        timeEstimate.setTradeGroup(tradeGroup);
+        timeEstimate.setUnit(unit);
+        timeEstimate.setHoursPerUnit(hoursPerUnit);
+        timeEstimateRepository.save(timeEstimate);
+    }
+
+    // createJobType og createTimeEstimate er bygget på samme måde
+
+    private void createCompletedJob(JobType jobType, String scope, double quantity, double actualHours, double finalPrice) {
+        // En CompletedJob skal have en Inquiry, så vi laver en anonym en
+        Inquiry inquiry = new Inquiry();
+        inquiry.setJobType(jobType);
+        inquiry.setName("Anonym kunde");
+        inquiry.setEmail("anonym@svanernesentreprise.dk");
+        inquiry.setPhoneNumber("00000000");
+        inquiry.setPostalCode("0000");
+        inquiry.setDescription(scope);
+        inquiry.setInquiryStatus(InquiryStatus.INACTIVE);
+        inquiry.setConsentDate(LocalDateTime.now());
+        inquiry.setCreatedAt(LocalDateTime.now());
+        inquiryRepository.save(inquiry);
+
+        CompletedJob completedJob = new CompletedJob();
+        completedJob.setInquiry(inquiry);
+        completedJob.setScope(scope);
+        completedJob.setQuantity(quantity);
+        completedJob.setActualHours(actualHours);
+        completedJob.setFinalPrice(finalPrice);
+        completedJob.setCompletedDate(LocalDate.now());
+        completedJobRepository.save(completedJob);
+    }
+}

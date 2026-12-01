@@ -1,0 +1,116 @@
+package com.example.svanernesentreprisebackend.service;
+
+import com.example.svanernesentreprisebackend.dto.EstimateRequest;
+import com.example.svanernesentreprisebackend.dto.EstimateResponse;
+import com.example.svanernesentreprisebackend.model.CompletedJob;
+import com.example.svanernesentreprisebackend.model.Estimate;
+import com.example.svanernesentreprisebackend.model.JobType;
+import com.example.svanernesentreprisebackend.model.TimeEstimate;
+import com.example.svanernesentreprisebackend.repository.CompletedJobRepository;
+import com.example.svanernesentreprisebackend.repository.EstimateRepository;
+import com.example.svanernesentreprisebackend.repository.JobTypeRepository;
+import com.example.svanernesentreprisebackend.repository.TimeEstimateRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class EstimateService {
+
+    @Autowired
+    private JobTypeRepository jobTypeRepository;
+
+    @Autowired
+    private TimeEstimateRepository timeEstimateRepository;
+
+    @Autowired
+    private CompletedJobRepository completedJobRepository;
+
+    @Autowired
+    private EstimateRepository estimateRepository;
+
+    public EstimateResponse calculateEstimate(EstimateRequest request){
+
+        JobType jobType =
+                jobTypeRepository.findById(request.getJobTypeId()).orElse(null);
+        if (jobType == null){
+            return null;
+        }
+
+        List<TimeEstimate> timeEstimates =
+                timeEstimateRepository.findByJobTypeId(jobType.getId());
+        if (timeEstimates.isEmpty()){
+            return null; // fx elektriker og VVS - de skal ud og besigtige
+        }
+
+        double hoursPerUnit = 0;
+        double price = 0;
+        for (TimeEstimate timeEstimate : timeEstimates){
+            double hours = request.getQuantity() * timeEstimate.getHoursPerUnit();
+
+            hoursPerUnit = hoursPerUnit + timeEstimate.getHoursPerUnit();
+
+            price = price + hours * timeEstimate.getTradeGroup().getHourlyRate();
+        }
+
+        double hours = request.getQuantity() * hoursPerUnit;
+
+        double factor = getFactorFromCompletedJobs(jobType.getId(), hoursPerUnit);
+        hours = hours * factor;
+        price = price * factor;
+
+        double priceMin = price;
+        double priceMax = priceMin * 1.15;
+
+
+        Estimate estimate = new Estimate();
+        estimate.setJobType(jobType);
+        estimate.setQuantity(request.getQuantity());
+        estimate.setInputData(request.getInputData());
+        estimate.setPriceMin(Math.round(priceMin));
+        estimate.setPriceMax(Math.round(priceMax));
+        estimate.setCreatedAt(LocalDateTime.now());
+        estimateRepository.save(estimate);
+
+        EstimateResponse response = new EstimateResponse();
+        response.setEstimateId(estimate.getId());
+        response.setJobType(jobType.getTitle());
+        response.setQuantity(request.getQuantity());
+        response.setHours(Math.round(hours * 10) / 10.0);
+        response.setPriceMin(estimate.getPriceMin());
+        response.setPriceMax(estimate.getPriceMax());
+        return response;
+    }
+
+    public double getFactorFromCompletedJobs(Long jobTypeId, double hoursPerUnit){
+
+        List<CompletedJob> completedJobs = completedJobRepository.findByInquiryJobTypeId(jobTypeId);
+
+        double actualHours = 0;
+        double standardHours = 0;
+
+        for (CompletedJob job : completedJobs){
+            if (job.getQuantity() > 0){
+                actualHours = actualHours + job.getActualHours();
+                standardHours = standardHours + job.getQuantity() * hoursPerUnit;
+            }
+        }
+
+        if (standardHours == 0){
+            return 1.0;
+        }
+
+        double factor = actualHours / standardHours;
+
+        if (factor < 0.5){
+            factor = 0.5;
+        }
+
+        if (factor > 2.0){
+            factor = 2.0;
+        }
+        return factor;
+    }
+}
