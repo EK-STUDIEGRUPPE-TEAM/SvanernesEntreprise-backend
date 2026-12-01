@@ -93,7 +93,7 @@ public class InitData implements CommandLineRunner {
         inquiry.setPhoneNumber("00000000");
         inquiry.setPostalCode("0000");
         inquiry.setDescription(scope);
-        inquiry.setInquiryStatus(InquiryStatus.IN_PROGRESS);
+        inquiry.setInquiryStatus(InquiryStatus.CLOSED);
         inquiry.setConsentDate(LocalDateTime.now());
         inquiry.setCreatedAt(LocalDateTime.now());
         inquiryRepository.save(inquiry);
