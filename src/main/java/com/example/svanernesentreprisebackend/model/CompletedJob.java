@@ -23,6 +23,10 @@ public class CompletedJob {
     @Column(name = "scope")
     private String scope;
 
+    // Udført mængde (fx m²), så faktiske timer pr. enhed kan beregnes
+    @Column(name = "quantity")
+    private double quantity;
+
     @Column(name = "actualHours")
     private double actualHours;
 
