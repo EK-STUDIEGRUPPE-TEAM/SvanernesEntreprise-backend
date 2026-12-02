@@ -46,6 +46,10 @@ public class InitData implements CommandLineRunner {
         JobType klikgulv = createJobType("Nyt klikgulv", "Nyt klikgulv på eksisterende, plant gulv");
         // ... Gipsvæg, Gulvfliser i badeværelse, Maling af rum, Pudsning af væg, Fuldspartling
 
+        // Disse har ingen standardtider, så de giver "kræver besigtigelse" (US20)
+        createJobType("El-arbejde", "Elinstallation - kræver besigtigelse");
+        createJobType("VVS-arbejde", "VVS - kræver besigtigelse");
+
         // Standardtider (timer pr. m²)
         createTimeEstimate(klikgulv, toemrer, "m²", 1.0);
         // ... en linje pr. jobtype, se tabellen nedenfor
@@ -89,7 +93,7 @@ public class InitData implements CommandLineRunner {
         inquiry.setPhoneNumber("00000000");
         inquiry.setPostalCode("0000");
         inquiry.setDescription(scope);
-        inquiry.setInquiryStatus(InquiryStatus.NEW);
+        inquiry.setInquiryStatus(InquiryStatus.CLOSED);
         inquiry.setConsentDate(LocalDateTime.now());
         inquiry.setCreatedAt(LocalDateTime.now());
         inquiryRepository.save(inquiry);

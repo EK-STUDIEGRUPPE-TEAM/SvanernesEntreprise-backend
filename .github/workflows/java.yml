@@ -28,6 +28,13 @@ jobs:
       - name: Make mvnw executable
         run: chmod +x mvnw
 
-      # 4) Byg og kør alle tests (testene bruger H2 i hukommelsen, så der skal ingen database til)
+      # 4) Cacher maven så vi kan genbruge uden at downloade ny hver gang. Nøglen er lavet ud fra vores wrapper. Stopper fejlen hver gang voress CI pipeline kører
+      - name: Cache Maven wrapper
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      # 5) Byg og kør alle tests (testene bruger H2 i hukommelsen, så der skal ingen database til)
       - name: Build and test with Maven
         run: ./mvnw -B verify

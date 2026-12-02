@@ -11,7 +11,9 @@ public class EstimateResponse {
     private String jobType;
     private double quantity;
     private double hours;
-    private double priceMin;
-    private double priceMax;
+    private Double priceMin;
+    private Double priceMax;
+    private boolean needsInspection;
+    private String message;
 
 }
