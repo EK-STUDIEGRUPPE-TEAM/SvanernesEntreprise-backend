@@ -6,7 +6,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class CreateInquiryRequest {
+public class InquiryRequest {
 
     @NotBlank(message = "Mangler navn")
     @Size(max = 50, message = "Maks 50 tegn")
