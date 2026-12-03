@@ -62,7 +62,9 @@ public class EstimateService {
         hours = hours * factor;
         price = price * factor;
 
-        double priceMin = price;
+        // Tilføjer 25 % moms til arbejdslønnen
+        double priceMin = price * 1.25;
+        // Tilføjer 15 % til maksimumsprisen, da prisen er vejledende
         double priceMax = priceMin * 1.15;
 
 
@@ -82,6 +84,9 @@ public class EstimateService {
         response.setHours(Math.round(hours * 10) / 10.0);
         response.setPriceMin(estimate.getPriceMin());
         response.setPriceMax(estimate.getPriceMax());
+// Informerer kunden om, hvad estimatet dækker
+        response.setMessage("Estimatet er vejledende og ikke et bindende tilbud. " +
+                "Materialer er ikke medregnet.");
         return response;
     }
 
