@@ -35,6 +35,9 @@ public class InitData implements CommandLineRunner {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private JobQuestionRepository jobQuestionRepository;
+
     // Login til test-admin. Kan overskrives med miljøvariablerne ADMIN_EMAIL og ADMIN_PASSWORD.
     // Standardværdierne er kun til lokal udvikling, fordi repoet er offentligt.
     @Value("${ADMIN_EMAIL:admin@svanerne.dk}")
@@ -42,7 +45,6 @@ public class InitData implements CommandLineRunner {
 
     @Value("${ADMIN_PASSWORD:admin123}")
     private String adminPassword;
-    private JobQuestionRepository jobQuestionRepository;
 
 
     // ... samme for JobType-, TimeEstimate-, Inquiry- og CompletedJobRepository
