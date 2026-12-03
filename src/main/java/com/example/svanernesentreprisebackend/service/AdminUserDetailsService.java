@@ -1,4 +1,4 @@
-package com.example.svanernesentreprisebackend.admin;
+package com.example.svanernesentreprisebackend.service;
 
 import com.example.svanernesentreprisebackend.model.Admin;
 import com.example.svanernesentreprisebackend.repository.AdminRepository;
@@ -7,8 +7,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class AdminUserDetailsService implements UserDetailsService {
