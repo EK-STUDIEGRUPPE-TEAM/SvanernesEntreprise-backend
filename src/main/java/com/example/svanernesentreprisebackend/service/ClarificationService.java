@@ -1,6 +1,6 @@
 package com.example.svanernesentreprisebackend.service;
 
-import com.example.svanernesentreprisebackend.dto.ClarificationAnswer;
+import com.example.svanernesentreprisebackend.dto.QuestionAnswer;
 import com.example.svanernesentreprisebackend.dto.ClarificationRequest;
 import com.example.svanernesentreprisebackend.dto.ClarificationResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +19,7 @@ public class ClarificationService {
         }
 
         String text = "Kundens beskrivelse: " + request.getDescription() + "\n";
-        for (ClarificationAnswer answer : request.getAnswers()) {
+        for (QuestionAnswer answer : request.getAnswers()) {
             text = text + "Spørgsmål: " + answer.getQuestion() + "\n";
             text = text + "Kundens svar: " + answer.getAnswer() + "\n";
         }
