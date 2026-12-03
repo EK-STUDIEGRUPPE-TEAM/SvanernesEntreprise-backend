@@ -27,6 +27,10 @@ public class InitData implements CommandLineRunner {
     @Autowired
     private CompletedJobRepository completedJobRepository;
 
+    @Autowired
+    private ReferenceRepository referenceRepository;
+
+
     // ... samme for JobType-, TimeEstimate-, Inquiry- og CompletedJobRepository
 
     @Override
@@ -57,6 +61,14 @@ public class InitData implements CommandLineRunner {
         // Tidligere opgaver: firmaets timer på de 6 scenarier fra interviewet
         createCompletedJob(klikgulv, "Klikgulv i værelse, 25 m²", 25, 30, 43500);
         // ... en linje pr. jobtype, se tabellen nedenfor
+
+        // Referencer (tidligere udførte opgaver, vises på hjemmesiden)
+        createReference(klikgulv, "Nyt klikgulv i parcelhus",
+                "Klikgulv i eg lagt i stue og to værelser, i alt 68 m², inkl. nye fodlister.",
+                "Roskilde", 2025, true);
+        createReference(klikgulv, "Klikgulv i lejlighed",
+                "Gammelt tæppe fjernet og nyt klikgulv lagt på 55 m² med trinlydsunderlag.",
+                "Frederiksberg", 2024, true);
     }
 
     private TradeGroup createTradeGroup(String name, double hourlyRate) {
@@ -107,4 +119,20 @@ public class InitData implements CommandLineRunner {
         completedJob.setCompletedDate(LocalDate.now());
         completedJobRepository.save(completedJob);
     }
+
+    private void createReference(JobType jobType, String title, String description,
+                                 String city, int year, boolean visible) {
+        Reference reference = new Reference();
+        reference.setJobType(jobType);
+        reference.setTitle(title);
+        reference.setDescription(description);
+        reference.setCity(city);
+        reference.setYear(year);
+        reference.setVisible(visible);
+        referenceRepository.save(reference);
+    }
+
+
+
+
 }
