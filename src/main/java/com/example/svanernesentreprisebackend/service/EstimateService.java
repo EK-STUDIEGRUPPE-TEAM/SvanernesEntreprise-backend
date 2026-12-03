@@ -31,6 +31,8 @@ public class EstimateService {
     @Autowired
     private EstimateRepository estimateRepository;
 
+    public static final double HOURS_PER_WORKING_DAY = 8;
+
     public EstimateResponse calculateEstimate(EstimateRequest request){
 
         JobType jobType =
@@ -80,6 +82,7 @@ public class EstimateService {
         response.setJobType(jobType.getTitle());
         response.setQuantity(request.getQuantity());
         response.setHours(Math.round(hours * 10) / 10.0);
+        response.setWorkingDays((int) Math.ceil(hours / HOURS_PER_WORKING_DAY));
         response.setPriceMin(estimate.getPriceMin());
         response.setPriceMax(estimate.getPriceMax());
         return response;
