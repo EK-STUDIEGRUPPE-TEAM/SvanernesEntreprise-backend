@@ -34,4 +34,7 @@ public class InquiryRequest {
     private boolean consent;
 
     private Long jobTypeId;
+
+    //Valgfri: id på det estimat, kunden har fået, så det følger med henvendelsen
+    private Long estimateId;
 }
