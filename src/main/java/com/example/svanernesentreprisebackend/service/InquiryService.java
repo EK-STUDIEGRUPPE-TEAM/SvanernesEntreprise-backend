@@ -2,6 +2,7 @@ package com.example.svanernesentreprisebackend.service;
 
 import com.example.svanernesentreprisebackend.dto.InquiryRequest;
 import com.example.svanernesentreprisebackend.dto.InquiryResponse;
+import com.example.svanernesentreprisebackend.exception.JobTypeNotFoundException;
 import com.example.svanernesentreprisebackend.model.Estimate;
 import com.example.svanernesentreprisebackend.model.Inquiry;
 import com.example.svanernesentreprisebackend.model.InquiryStatus;
@@ -46,7 +47,8 @@ public class InquiryService {
         JobType jobType = null;
 
         if (inquiryRequest.getJobTypeId() != null){
-            jobType = jobTypeRepository.findById(inquiryRequest.getJobTypeId()).orElse(null);
+            // Hvis en ugyldig opgavetype bliver sendt ind kaster vi en custom exception
+            jobType = jobTypeRepository.findById(inquiryRequest.getJobTypeId()).orElseThrow(() -> new JobTypeNotFoundException("Ugyldig opgavetype."));
         }
 
         //Opgavetypen følger med estimatet, hvis kunden ikke selv har valgt en
@@ -65,10 +67,11 @@ public class InquiryService {
         inquiry.setEstimate(estimate);
 
         // Data sat af server
-        inquiry.setInquiryStatus(InquiryStatus.NEW);
-        inquiry.setCreatedAt(LocalDateTime.now());
-        inquiry.setConsentDate(LocalDateTime.now());
+        LocalDateTime currentTime = LocalDateTime.now();
 
+        inquiry.setInquiryStatus(InquiryStatus.NEW);
+        inquiry.setCreatedAt(currentTime);
+        inquiry.setConsentDate(currentTime);
 
         inquiryRepository.save(inquiry);
 
