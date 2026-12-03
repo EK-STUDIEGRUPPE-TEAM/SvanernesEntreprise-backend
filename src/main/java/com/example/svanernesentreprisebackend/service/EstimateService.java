@@ -12,6 +12,10 @@ import com.example.svanernesentreprisebackend.repository.JobTypeRepository;
 import com.example.svanernesentreprisebackend.repository.TimeEstimateRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.example.svanernesentreprisebackend.dto.QuestionAnswer;
+import com.example.svanernesentreprisebackend.model.EstimateAnswer;
+import com.example.svanernesentreprisebackend.repository.EstimateAnswerRepository;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,6 +34,10 @@ public class EstimateService {
 
     @Autowired
     private EstimateRepository estimateRepository;
+
+    @Autowired
+    private EstimateAnswerRepository estimateAnswerRepository;
+
 
     public EstimateResponse calculateEstimate(EstimateRequest request){
 
@@ -74,6 +82,16 @@ public class EstimateService {
         estimate.setPriceMax(Math.round(priceMax));
         estimate.setCreatedAt(LocalDateTime.now());
         estimateRepository.save(estimate);
+
+        // Gem kundens svar på de guidede spørgsmål sammen med estimatet
+        for (QuestionAnswer questionAnswer : request.getAnswers()) {
+            EstimateAnswer estimateAnswer = new EstimateAnswer();
+            estimateAnswer.setEstimate(estimate);
+            estimateAnswer.setQuestion(questionAnswer.getQuestion());
+            estimateAnswer.setAnswer(questionAnswer.getAnswer());
+            estimateAnswerRepository.save(estimateAnswer);
+        }
+
 
         EstimateResponse response = new EstimateResponse();
         response.setEstimateId(estimate.getId());

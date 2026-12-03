@@ -27,6 +27,10 @@ public class InitData implements CommandLineRunner {
     @Autowired
     private CompletedJobRepository completedJobRepository;
 
+    @Autowired
+    private JobQuestionRepository jobQuestionRepository;
+
+
     // ... samme for JobType-, TimeEstimate-, Inquiry- og CompletedJobRepository
 
     @Override
@@ -46,9 +50,21 @@ public class InitData implements CommandLineRunner {
         JobType klikgulv = createJobType("Nyt klikgulv", "Nyt klikgulv på eksisterende, plant gulv");
         // ... Gipsvæg, Gulvfliser i badeværelse, Maling af rum, Pudsning af væg, Fuldspartling
 
-        // Disse har ingen standardtider, så de giver "kræver besigtigelse" (US20)
-        createJobType("El-arbejde", "Elinstallation - kræver besigtigelse");
-        createJobType("VVS-arbejde", "VVS - kræver besigtigelse");
+        JobType el = createJobType("El-arbejde", "Elinstallation - kræver besigtigelse");
+        JobType vvs = createJobType("VVS-arbejde", "VVS - kræver besigtigelse");
+
+        // Guidede spørgsmål - de afhænger af opgavetypen
+        createJobQuestion(klikgulv, "Hvor mange m² gulv skal der lægges?", 1);
+        createJobQuestion(klikgulv, "Skal det gamle gulv fjernes først?", 2);
+        createJobQuestion(klikgulv, "Hvilken etage ligger rummet på, og er der elevator?", 3);
+
+        createJobQuestion(el, "Hvad skal laves? (fx flytte stikkontakter, nye lamper)", 1);
+        createJobQuestion(el, "Hvor mange rum drejer det sig om?", 2);
+        createJobQuestion(el, "Er der fri adgang til huset i dagtimerne?", 3);
+
+        createJobQuestion(vvs, "Hvad skal laves? (fx nyt toilet, flytte håndvask)", 1);
+        createJobQuestion(vvs, "Hvilket rum drejer det sig om?", 2);
+        createJobQuestion(vvs, "Er der fri adgang til huset i dagtimerne?", 3);
 
         // Standardtider (timer pr. m²)
         createTimeEstimate(klikgulv, toemrer, "m²", 1.0);
@@ -57,6 +73,14 @@ public class InitData implements CommandLineRunner {
         // Tidligere opgaver: firmaets timer på de 6 scenarier fra interviewet
         createCompletedJob(klikgulv, "Klikgulv i værelse, 25 m²", 25, 30, 43500);
         // ... en linje pr. jobtype, se tabellen nedenfor
+    }
+
+    private void createJobQuestion(JobType jobType, String text, int sortOrder) {
+        JobQuestion jobQuestion = new JobQuestion();
+        jobQuestion.setJobType(jobType);
+        jobQuestion.setText(text);
+        jobQuestion.setSortOrder(sortOrder);
+        jobQuestionRepository.save(jobQuestion);
     }
 
     private TradeGroup createTradeGroup(String name, double hourlyRate) {
@@ -106,5 +130,7 @@ public class InitData implements CommandLineRunner {
         completedJob.setFinalPrice(finalPrice);
         completedJob.setCompletedDate(LocalDate.now());
         completedJobRepository.save(completedJob);
+
+
     }
 }
