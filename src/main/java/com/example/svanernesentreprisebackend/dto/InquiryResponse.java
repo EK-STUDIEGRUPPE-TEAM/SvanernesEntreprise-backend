@@ -15,4 +15,6 @@ public class InquiryResponse {
 
     private LocalDateTime createdAt;
 
+    private Long estimateId; //null hvis henvendelsen er sendt uden estimat
+
 }
