@@ -1,6 +1,6 @@
 package com.example.svanernesentreprisebackend;
 
-import com.example.svanernesentreprisebackend.model.*;
+import  com.example.svanernesentreprisebackend.model.*;
 import com.example.svanernesentreprisebackend.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
