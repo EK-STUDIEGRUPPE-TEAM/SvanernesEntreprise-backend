@@ -103,6 +103,7 @@ public class InitData implements CommandLineRunner {
         admin.setEmail(adminEmail);
         admin.setPasswordHash(passwordEncoder.encode(adminPassword));
         adminRepository.save(admin);
+    }
       
     private void createJobQuestion(JobType jobType, String text, int sortOrder) {
         JobQuestion jobQuestion = new JobQuestion();
