@@ -28,9 +28,10 @@ public class GroqService {
     private static final Map<String, Object> SCHEMA = Map.of(
             "type", "object",
             "properties", Map.of(
+                    "outOfScope", Map.of("type", "boolean"),
                     "needsClarification", Map.of("type", "boolean"),
                     "questions", Map.of("type", "array", "items", Map.of("type", "string"))),
-            "required", List.of("needsClarification", "questions"),
+            "required", List.of("outOfScope", "needsClarification", "questions"),
             "additionalProperties", false);
 
     public ClarificationResponse askAi(String prompt, String text) {

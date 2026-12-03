@@ -24,6 +24,16 @@ public class ClarificationService {
             text = text + "Kundens svar: " + answer.getAnswer() + "\n";
         }
 
-        return groqService.askAi(ClarificationPrompt.TEXT, text);
+        ClarificationResponse response = groqService.askAi(ClarificationPrompt.TEXT, text);
+
+        // Udfører firmaet ikke opgaven, afviser vi venligt og henviser til kontaktformularen
+        if (response != null && response.isOutOfScope()) {
+            response.setNeedsClarification(false);
+            response.getQuestions().clear();
+            response.setMessage("Vi udfører desværre ikke den type opgave. "
+                    + "Er du i tvivl, er du velkommen til at skrive til os via kontaktformularen.");
+        }
+        return response;
+
     }
 }

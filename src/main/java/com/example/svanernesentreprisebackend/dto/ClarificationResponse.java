@@ -12,5 +12,7 @@ public class ClarificationResponse {
 
     private boolean needsClarification;
     private List<String> questions = new ArrayList<>();
+    private boolean outOfScope; // true hvis firmaet ikke udfører den slags opgave
+    private String message;     // venlig besked til kunden
 
 }
