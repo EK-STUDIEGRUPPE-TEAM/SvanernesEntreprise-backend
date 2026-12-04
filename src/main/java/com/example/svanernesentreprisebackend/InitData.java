@@ -31,6 +31,8 @@ public class InitData implements CommandLineRunner {
 
     @Autowired
     private ReferenceRepository referenceRepository;
+
+    @Autowired
     private AdminRepository adminRepository;
 
     @Autowired
