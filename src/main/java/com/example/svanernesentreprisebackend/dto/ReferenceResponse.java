@@ -1,0 +1,26 @@
+package com.example.svanernesentreprisebackend.dto;
+
+import com.example.svanernesentreprisebackend.model.Reference;
+
+public record ReferenceResponse(
+        Long id,
+        String title,
+        String description,
+        String city,
+        int year
+) {
+
+    //Bygger dto response ud fra Reference tabellen i databasen.
+    public static ReferenceResponse from(Reference r) {
+
+        return new ReferenceResponse(
+                r.getId(),
+                r.getTitle(),
+                r.getDescription(),
+                r.getCity(),
+                r.getYear()
+        );
+
+    }
+
+}
