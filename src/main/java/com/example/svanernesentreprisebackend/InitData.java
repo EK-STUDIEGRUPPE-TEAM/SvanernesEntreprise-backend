@@ -3,7 +3,9 @@ package com.example.svanernesentreprisebackend;
 import  com.example.svanernesentreprisebackend.model.*;
 import com.example.svanernesentreprisebackend.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -29,13 +31,29 @@ public class InitData implements CommandLineRunner {
 
     @Autowired
     private ReferenceRepository referenceRepository;
+    private AdminRepository adminRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
     private JobQuestionRepository jobQuestionRepository;
+
+    // Login til test-admin. Kan overskrives med miljøvariablerne ADMIN_EMAIL og ADMIN_PASSWORD.
+    // Standardværdierne er kun til lokal udvikling, fordi repoet er offentligt.
+    @Value("${ADMIN_EMAIL:admin@svanerne.dk}")
+    private String adminEmail;
+
+    @Value("${ADMIN_PASSWORD:admin123}")
+    private String adminPassword;
 
 
     // ... samme for JobType-, TimeEstimate-, Inquiry- og CompletedJobRepository
 
     @Override
     public void run(String... args) {
+        createAdminIfMissing();
+
         if (tradeGroupRepository.count() > 0) {
             return;
         }
@@ -84,6 +102,18 @@ public class InitData implements CommandLineRunner {
                 "Frederiksberg", 2024, true);
     }
 
+    // Opretter en admin, hvis der ikke allerede findes én med den email.
+    // Passwordet hashes med samme PasswordEncoder, som Spring Security bruger ved login.
+    private void createAdminIfMissing() {
+        if (adminRepository.findByEmail(adminEmail).isPresent()) {
+            return;
+        }
+        Admin admin = new Admin();
+        admin.setEmail(adminEmail);
+        admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+        adminRepository.save(admin);
+    }
+      
     private void createJobQuestion(JobType jobType, String text, int sortOrder) {
         JobQuestion jobQuestion = new JobQuestion();
         jobQuestion.setJobType(jobType);
