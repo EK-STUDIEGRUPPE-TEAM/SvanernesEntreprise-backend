@@ -2,6 +2,8 @@ package com.example.svanernesentreprisebackend.service;
 
 import com.example.svanernesentreprisebackend.dto.InquiryRequest;
 import com.example.svanernesentreprisebackend.dto.InquiryResponse;
+import com.example.svanernesentreprisebackend.exception.EstimateAlreadyInUseException;
+import com.example.svanernesentreprisebackend.exception.EstimateNotFoundException;
 import com.example.svanernesentreprisebackend.exception.JobTypeNotFoundException;
 import com.example.svanernesentreprisebackend.model.Estimate;
 import com.example.svanernesentreprisebackend.model.Inquiry;
@@ -31,15 +33,12 @@ public class InquiryService {
     public InquiryResponse createInquiry(InquiryRequest inquiryRequest) {
 
         Estimate estimate = null;
-        if (inquiryRequest.getEstimateId() != null){
-            estimate = estimateRepository.findById(inquiryRequest.getEstimateId()).orElse(null);
 
-            if (estimate == null){
-                return null; //estimatet findes ikke
-            }
+        if (inquiryRequest.getEstimateId() != null){
+            estimate = estimateRepository.findById(inquiryRequest.getEstimateId()).orElseThrow(() -> new EstimateNotFoundException("Estimat kunne ikke findes."));
 
             if (inquiryRepository.existsByEstimateId(estimate.getId())){
-                return null; //estimatet er allerede sendt som en henvendelse
+                throw new EstimateAlreadyInUseException("Dette estimat kan ikke sendes igen. Beregn prisen igen, hvis du vil sende en ny henvendelse.");
             }
         }
 
@@ -80,7 +79,6 @@ public class InquiryService {
         inquiryResponse.setName(inquiry.getName());
         inquiryResponse.setCreatedAt(inquiry.getCreatedAt());
 
-        //Returnerer null hvis kunden har sendt et estimatId, som ikke findes eller allerede er brugt
         if (estimate != null){
             inquiryResponse.setEstimateId(estimate.getId());
         }
