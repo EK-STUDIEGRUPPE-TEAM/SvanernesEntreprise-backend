@@ -1,5 +1,6 @@
 package com.example.svanernesentreprisebackend.service;
 
+import com.example.svanernesentreprisebackend.dto.AdminInquiryResponse;
 import com.example.svanernesentreprisebackend.dto.InquiryRequest;
 import com.example.svanernesentreprisebackend.dto.InquiryResponse;
 import com.example.svanernesentreprisebackend.exception.EstimateAlreadyInUseException;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class InquiryService {
@@ -28,7 +30,6 @@ public class InquiryService {
 
     @Autowired
     private EstimateRepository estimateRepository;
-
 
     public InquiryResponse createInquiry(InquiryRequest inquiryRequest) {
 
@@ -65,7 +66,9 @@ public class InquiryService {
         inquiry.setJobType(jobType);
         inquiry.setEstimate(estimate);
 
+
         // Data sat af server
+
         LocalDateTime currentTime = LocalDateTime.now();
 
         inquiry.setInquiryStatus(InquiryStatus.NEW);
@@ -87,6 +90,12 @@ public class InquiryService {
     }
 
 
+    public List<AdminInquiryResponse> getAllInquiries() {
 
+        return inquiryRepository.findAllByOrderByCreatedAtDesc()
+                .stream()
+                .map(AdminInquiryResponse::from)
+                .toList();
 
+    }
 }
