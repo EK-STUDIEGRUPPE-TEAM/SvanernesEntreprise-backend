@@ -22,11 +22,6 @@ public class InquiryController {
 
         InquiryResponse inquiryResponse = inquiryService.createInquiry(request);
 
-        //null betyder: estimatet findes ikke eller er allerede brugt
-        if (inquiryResponse == null){
-            return ResponseEntity.badRequest().build();
-        }
-
         return ResponseEntity.status(HttpStatus.CREATED).body(inquiryResponse);
     }
 }
