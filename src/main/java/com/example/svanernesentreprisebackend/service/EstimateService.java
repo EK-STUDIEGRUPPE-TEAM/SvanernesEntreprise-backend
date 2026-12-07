@@ -2,6 +2,7 @@ package com.example.svanernesentreprisebackend.service;
 
 import com.example.svanernesentreprisebackend.dto.EstimateRequest;
 import com.example.svanernesentreprisebackend.dto.EstimateResponse;
+import com.example.svanernesentreprisebackend.dto.WorkCost;
 import com.example.svanernesentreprisebackend.model.CompletedJob;
 import com.example.svanernesentreprisebackend.model.Estimate;
 import com.example.svanernesentreprisebackend.model.JobType;
@@ -17,7 +18,9 @@ import com.example.svanernesentreprisebackend.model.EstimateAnswer;
 import com.example.svanernesentreprisebackend.repository.EstimateAnswerRepository;
 
 
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -72,6 +75,27 @@ public class EstimateService {
         hours = hours * factor;
         price = price * factor;
 
+        // Beregner arbejdslønnen for hver faggruppe
+        List<WorkCost> workCosts = new ArrayList <>();
+
+        for (TimeEstimate timeEstimate : timeEstimates) {
+
+            double workHours = request.getQuantity()
+                    * timeEstimate.getHoursPerUnit() * factor;
+
+            double workPrice = workHours
+                    * timeEstimate.getTradeGroup().getHourlyRate() * 1.25;
+
+            WorkCost workCost = new WorkCost();
+
+            workCost.setJobType(jobType.getTitle());
+            workCost.setTradeGroup(timeEstimate.getTradeGroup().getName());
+            workCost.setHours(workHours);
+            workCost.setPrice(workPrice);
+
+            workCosts.add(workCost);
+        }
+
         // Tilføjer 25 % moms til arbejdslønnen
         double priceMin = price * 1.25;
         // Tilføjer 15 % til maksimumsprisen, da prisen er vejledende
@@ -108,6 +132,10 @@ public class EstimateService {
 // Informerer kunden om, hvad estimatet dækker
         response.setMessage("Estimatet er vejledende og ikke et bindende tilbud. " +
                 "Materialer er ikke medregnet.");
+
+        // Sender lønopdelingen med i prisestimatet
+        response.setWorkCosts(workCosts);
+
         return response;
     }
 
@@ -149,6 +177,7 @@ public class EstimateService {
         response.setNeedsInspection(true);
         response.setMessage("Vi kan ikke give et sikkert prisoverslag på denne opgave. " +
                 "Vi anbefaler en besigtigelse, så vi kan give dig en præcis pris.");
+
         return response;
     }
 }
