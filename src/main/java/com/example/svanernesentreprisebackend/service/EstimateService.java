@@ -1,5 +1,8 @@
 package com.example.svanernesentreprisebackend.service;
 
+
+import com.example.svanernesentreprisebackend.model.EstimateWorkCost;
+import com.example.svanernesentreprisebackend.repository.EstimateWorkCostRepository;
 import com.example.svanernesentreprisebackend.dto.EstimateRequest;
 import com.example.svanernesentreprisebackend.dto.EstimateResponse;
 import com.example.svanernesentreprisebackend.dto.WorkCost;
@@ -12,6 +15,7 @@ import com.example.svanernesentreprisebackend.repository.EstimateRepository;
 import com.example.svanernesentreprisebackend.repository.JobTypeRepository;
 import com.example.svanernesentreprisebackend.repository.TimeEstimateRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.example.svanernesentreprisebackend.dto.QuestionAnswer;
 import com.example.svanernesentreprisebackend.model.EstimateAnswer;
@@ -25,6 +29,9 @@ import java.util.List;
 
 @Service
 public class EstimateService {
+
+    @Autowired
+    private EstimateWorkCostRepository estimateWorkCostRepository;
 
     @Autowired
     private JobTypeRepository jobTypeRepository;
@@ -43,6 +50,8 @@ public class EstimateService {
     @Autowired
     private EstimateAnswerRepository estimateAnswerRepository;
 
+    // Sikrer, at estimatet, lønopdelingen og kundens svar gemmes samlet
+    @Transactional
 
     public EstimateResponse calculateEstimate(EstimateRequest request){
 
@@ -110,6 +119,20 @@ public class EstimateService {
         estimate.setPriceMax(Math.round(priceMax));
         estimate.setCreatedAt(LocalDateTime.now());
         estimateRepository.save(estimate);
+
+        // Gemmer lønopdelingen, så tidligere estimater ikke ændres
+        for (WorkCost workCost : workCosts) {
+
+            EstimateWorkCost savedWorkCost = new EstimateWorkCost();
+
+            savedWorkCost.setEstimate(estimate);
+            savedWorkCost.setJobType(workCost.getJobType());
+            savedWorkCost.setTradeGroup(workCost.getTradeGroup());
+            savedWorkCost.setHours(workCost.getHours());
+            savedWorkCost.setPrice(workCost.getPrice());
+
+            estimateWorkCostRepository.save(savedWorkCost);
+        }
 
         // Gem kundens svar på de guidede spørgsmål sammen med estimatet
         for (QuestionAnswer questionAnswer : request.getAnswers()) {
