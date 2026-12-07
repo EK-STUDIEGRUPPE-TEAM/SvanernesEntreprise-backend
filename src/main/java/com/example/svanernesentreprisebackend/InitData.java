@@ -1,9 +1,11 @@
 package com.example.svanernesentreprisebackend;
 
-import com.example.svanernesentreprisebackend.model.*;
+import  com.example.svanernesentreprisebackend.model.*;
 import com.example.svanernesentreprisebackend.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -27,10 +29,33 @@ public class InitData implements CommandLineRunner {
     @Autowired
     private CompletedJobRepository completedJobRepository;
 
+    @Autowired
+    private ReferenceRepository referenceRepository;
+
+    @Autowired
+    private AdminRepository adminRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JobQuestionRepository jobQuestionRepository;
+
+    // Login til test-admin. Kan overskrives med miljøvariablerne ADMIN_EMAIL og ADMIN_PASSWORD.
+    // Standardværdierne er kun til lokal udvikling, fordi repoet er offentligt.
+    @Value("${ADMIN_EMAIL:admin@svanerne.dk}")
+    private String adminEmail;
+
+    @Value("${ADMIN_PASSWORD:admin123}")
+    private String adminPassword;
+
+
     // ... samme for JobType-, TimeEstimate-, Inquiry- og CompletedJobRepository
 
     @Override
     public void run(String... args) {
+        createAdminIfMissing();
+
         if (tradeGroupRepository.count() > 0) {
             return;
         }
@@ -46,9 +71,21 @@ public class InitData implements CommandLineRunner {
         JobType klikgulv = createJobType("Nyt klikgulv", "Nyt klikgulv på eksisterende, plant gulv");
         // ... Gipsvæg, Gulvfliser i badeværelse, Maling af rum, Pudsning af væg, Fuldspartling
 
-        // Disse har ingen standardtider, så de giver "kræver besigtigelse" (US20)
-        createJobType("El-arbejde", "Elinstallation - kræver besigtigelse");
-        createJobType("VVS-arbejde", "VVS - kræver besigtigelse");
+        JobType el = createJobType("El-arbejde", "Elinstallation - kræver besigtigelse");
+        JobType vvs = createJobType("VVS-arbejde", "VVS - kræver besigtigelse");
+
+        // Guidede spørgsmål - de afhænger af opgavetypen
+        createJobQuestion(klikgulv, "Hvor mange m² gulv skal der lægges?", 1);
+        createJobQuestion(klikgulv, "Skal det gamle gulv fjernes først?", 2);
+        createJobQuestion(klikgulv, "Hvilken etage ligger rummet på, og er der elevator?", 3);
+
+        createJobQuestion(el, "Hvad skal laves? (fx flytte stikkontakter, nye lamper)", 1);
+        createJobQuestion(el, "Hvor mange rum drejer det sig om?", 2);
+        createJobQuestion(el, "Er der fri adgang til huset i dagtimerne?", 3);
+
+        createJobQuestion(vvs, "Hvad skal laves? (fx nyt toilet, flytte håndvask)", 1);
+        createJobQuestion(vvs, "Hvilket rum drejer det sig om?", 2);
+        createJobQuestion(vvs, "Er der fri adgang til huset i dagtimerne?", 3);
 
         // Standardtider (timer pr. m²)
         createTimeEstimate(klikgulv, toemrer, "m²", 1.0);
@@ -57,6 +94,34 @@ public class InitData implements CommandLineRunner {
         // Tidligere opgaver: firmaets timer på de 6 scenarier fra interviewet
         createCompletedJob(klikgulv, "Klikgulv i værelse, 25 m²", 25, 30, 43500);
         // ... en linje pr. jobtype, se tabellen nedenfor
+
+        // Referencer (tidligere udførte opgaver, vises på hjemmesiden)
+        createReference(klikgulv, "Nyt klikgulv i parcelhus",
+                "Klikgulv i eg lagt i stue og to værelser, i alt 68 m², inkl. nye fodlister.",
+                "Roskilde", 2025, true);
+        createReference(klikgulv, "Klikgulv i lejlighed",
+                "Gammelt tæppe fjernet og nyt klikgulv lagt på 55 m² med trinlydsunderlag.",
+                "Frederiksberg", 2024, true);
+    }
+
+    // Opretter en admin, hvis der ikke allerede findes én med den email.
+    // Passwordet hashes med samme PasswordEncoder, som Spring Security bruger ved login.
+    private void createAdminIfMissing() {
+        if (adminRepository.findByEmail(adminEmail).isPresent()) {
+            return;
+        }
+        Admin admin = new Admin();
+        admin.setEmail(adminEmail);
+        admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+        adminRepository.save(admin);
+    }
+      
+    private void createJobQuestion(JobType jobType, String text, int sortOrder) {
+        JobQuestion jobQuestion = new JobQuestion();
+        jobQuestion.setJobType(jobType);
+        jobQuestion.setText(text);
+        jobQuestion.setSortOrder(sortOrder);
+        jobQuestionRepository.save(jobQuestion);
     }
 
     private TradeGroup createTradeGroup(String name, double hourlyRate) {
@@ -106,5 +171,23 @@ public class InitData implements CommandLineRunner {
         completedJob.setFinalPrice(finalPrice);
         completedJob.setCompletedDate(LocalDate.now());
         completedJobRepository.save(completedJob);
+
+
     }
+
+    private void createReference(JobType jobType, String title, String description,
+                                 String city, int year, boolean visible) {
+        Reference reference = new Reference();
+        reference.setJobType(jobType);
+        reference.setTitle(title);
+        reference.setDescription(description);
+        reference.setCity(city);
+        reference.setYear(year);
+        reference.setVisible(visible);
+        referenceRepository.save(reference);
+    }
+
+
+
+
 }

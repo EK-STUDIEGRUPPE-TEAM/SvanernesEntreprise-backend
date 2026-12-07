@@ -1,0 +1,83 @@
+package com.example.svanernesentreprisebackend.exception;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+
+    // NOT FOUND exceptions
+
+    @ExceptionHandler(JobTypeNotFoundException.class)
+    public ResponseEntity<String> handleJobTypeNotFound(JobTypeNotFoundException exception){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
+    }
+
+    @ExceptionHandler(EstimateNotFoundException.class)
+    public ResponseEntity<String> handleEstimateNotFound(EstimateNotFoundException exception){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
+    }
+
+
+    @ExceptionHandler(InquiryNotFoundException.class)
+    public ResponseEntity<String> handleInquiryNotFound(InquiryNotFoundException exception){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
+    }
+
+
+    // BAD REQUEST exceptions
+
+    // For mange billeder, for store billeder eller filer der ikke er billeder
+    @ExceptionHandler(InvalidAttachmentException.class)
+    public ResponseEntity<String> handleInvalidAttachment(InvalidAttachmentException exception){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
+    }
+
+
+    // CONFLICT exceptions
+
+    @ExceptionHandler(EstimateAlreadyInUseException.class)
+    public ResponseEntity<String> handleEstimateAlreadyInUse(EstimateAlreadyInUseException exception){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
+
+
+    // SPRING EXCEPTIONS
+
+    //Handler de validations vi har i vores DTO klasse, som bliver valideret med @Valid annotationen i controller
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidation(MethodArgumentNotValidException exception){
+        String message = exception.getBindingResult().getFieldError().getDefaultMessage();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
+    }
+
+    // Spring afviser selv filer over 10 MB (se application.properties), før de når vores kode
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<String> handleMaxUploadSize(MaxUploadSizeExceededException exception){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Billederne er for store. Hvert billede må højst være 10 MB.");
+    }
+
+    // Når der kaldes en adresse der ikke findes
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<String> handleNoResourceFound(NoResourceFoundException exception){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Siden findes ikke.");
+    }
+
+    // Generic catch all (Ingen gyldig handler fundet)
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> handleGeneric(Exception exception){
+        logger.error("Uventet fejl", exception);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Der opstod en uventet fejl. Prøv igen senere.");
+    }
+
+}
