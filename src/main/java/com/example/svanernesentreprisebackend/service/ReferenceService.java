@@ -2,6 +2,7 @@ package com.example.svanernesentreprisebackend.service;
 
 
 import com.example.svanernesentreprisebackend.dto.ReferenceResponse;
+import com.example.svanernesentreprisebackend.exception.ReferenceNotFoundException;
 import com.example.svanernesentreprisebackend.model.Reference;
 import com.example.svanernesentreprisebackend.repository.ReferenceRepository;
 import org.hibernate.annotations.processing.Find;
@@ -44,14 +45,22 @@ public class ReferenceService {
     public ReferenceResponse getVisibleReferenceById(Long id) {
         return referenceRepository.findByIdAndVisibleIsTrue(id)
                 .map(ReferenceResponse::from)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ReferenceNotFoundException("Reference " + id + " findes ikke"));
     }
 
     private Reference getReferenceById(Long id) {
 
         return referenceRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reference " + id + " findes ikke"));
+                .orElseThrow(() -> new ReferenceNotFoundException("Reference " + id + " findes ikke"));
     }
+
+
+
+
+
+
+
+
 
 
 
