@@ -27,6 +27,10 @@ public class CompletedJob {
     @Column(name = "quantity")
     private double quantity;
 
+    // Det oprindeligt forventede tidsforbrug før korrektion
+    @Column(name = "standardHours")
+    private Double standardHours;
+
     @Column(name = "actualHours")
     private double actualHours;
 

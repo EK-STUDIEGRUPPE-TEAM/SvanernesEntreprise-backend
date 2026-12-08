@@ -1,5 +1,6 @@
 package com.example.svanernesentreprisebackend.service;
 
+import com.example.svanernesentreprisebackend.dto.JobTypeRequest;
 import com.example.svanernesentreprisebackend.dto.JobTypeResponse;
 import com.example.svanernesentreprisebackend.model.JobQuestion;
 import com.example.svanernesentreprisebackend.model.JobType;
@@ -35,6 +36,36 @@ public class JobTypeService {
         if (jobType == null) {
             return null;
         }
+        return toResponse(jobType);
+    }
+
+    // Opretter en ny opgavetype
+    public JobTypeResponse createJobType(JobTypeRequest request) {
+
+        JobType jobType = new JobType();
+
+        jobType.setTitle(request.getTitle());
+        jobType.setDescription(request.getDescription());
+
+        jobTypeRepository.save(jobType);
+
+        return toResponse(jobType);
+    }
+
+    // Opdaterer en eksisterende opgavetype
+    public JobTypeResponse updateJobType(Long id, JobTypeRequest request) {
+
+        JobType jobType = jobTypeRepository.findById(id).orElse(null);
+
+        if (jobType == null) {
+            return null;
+        }
+
+        jobType.setTitle(request.getTitle());
+        jobType.setDescription(request.getDescription());
+
+        jobTypeRepository.save(jobType);
+
         return toResponse(jobType);
     }
 

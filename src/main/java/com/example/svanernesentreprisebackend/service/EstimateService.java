@@ -80,7 +80,7 @@ public class EstimateService {
 
         double hours = request.getQuantity() * hoursPerUnit;
 
-        double factor = getFactorFromCompletedJobs(jobType.getId(), hoursPerUnit);
+        double factor = getFactorFromCompletedJobs(jobType.getId());
         hours = hours * factor;
         price = price * factor;
 
@@ -162,33 +162,41 @@ public class EstimateService {
         return response;
     }
 
-    public double getFactorFromCompletedJobs(Long jobTypeId, double hoursPerUnit){
+    public double getFactorFromCompletedJobs(Long jobTypeId) {
 
-        List<CompletedJob> completedJobs = completedJobRepository.findByInquiryJobTypeId(jobTypeId);
+        List<CompletedJob> completedJobs =
+                completedJobRepository.findByInquiryJobTypeId(jobTypeId);
 
         double actualHours = 0;
         double standardHours = 0;
 
-        for (CompletedJob job : completedJobs){
-            if (job.getQuantity() > 0){
+        // Bruger det oprindelige tidsforbrug fra historiske opgaver
+        for (CompletedJob job : completedJobs) {
+
+            if (job.getQuantity() > 0
+                    && job.getStandardHours() != null
+                    && job.getStandardHours() > 0) {
+
                 actualHours = actualHours + job.getActualHours();
-                standardHours = standardHours + job.getQuantity() * hoursPerUnit;
+                standardHours = standardHours + job.getStandardHours();
             }
         }
 
-        if (standardHours == 0){
+        // Ingen brugbare historiske data
+        if (standardHours == 0) {
             return 1.0;
         }
 
         double factor = actualHours / standardHours;
 
-        if (factor < 0.5){
+        if (factor < 0.5) {
             factor = 0.5;
         }
 
-        if (factor > 2.0){
+        if (factor > 2.0) {
             factor = 2.0;
         }
+
         return factor;
     }
 

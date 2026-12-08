@@ -167,6 +167,21 @@ public class InitData implements CommandLineRunner {
         completedJob.setInquiry(inquiry);
         completedJob.setScope(scope);
         completedJob.setQuantity(quantity);
+
+// Gemmer det oprindelige forventede tidsforbrug for testopgaven
+        double standardHours = 0;
+
+        for (TimeEstimate timeEstimate :
+                timeEstimateRepository.findByJobTypeId(inquiry.getJobType().getId())) {
+
+            standardHours = standardHours
+                    + quantity * timeEstimate.getHoursPerUnit();
+        }
+
+        if (standardHours > 0) {
+            completedJob.setStandardHours(standardHours);
+        }
+
         completedJob.setActualHours(actualHours);
         completedJob.setFinalPrice(finalPrice);
         completedJob.setCompletedDate(LocalDate.now());
