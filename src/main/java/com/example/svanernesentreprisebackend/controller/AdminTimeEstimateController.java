@@ -43,6 +43,11 @@ public class AdminTimeEstimateController {
             return ResponseEntity.badRequest().build();
         }
 
+// Forhindrer dubletter og forskellige måleenheder
+        if (timeEstimateService.hasConflictingTimeEstimate(request)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
         TimeEstimateResponse response =
                 timeEstimateService.createTimeEstimate(request);
 

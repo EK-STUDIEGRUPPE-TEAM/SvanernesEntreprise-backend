@@ -1,6 +1,5 @@
 package com.example.svanernesentreprisebackend.service;
 
-
 import com.example.svanernesentreprisebackend.model.EstimateWorkCost;
 import com.example.svanernesentreprisebackend.repository.EstimateWorkCostRepository;
 import com.example.svanernesentreprisebackend.dto.EstimateRequest;
@@ -21,8 +20,8 @@ import com.example.svanernesentreprisebackend.dto.QuestionAnswer;
 import com.example.svanernesentreprisebackend.model.EstimateAnswer;
 import com.example.svanernesentreprisebackend.repository.EstimateAnswerRepository;
 
-
-
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,40 +51,46 @@ public class EstimateService {
 
     // Sikrer, at estimatet, lønopdelingen og kundens svar gemmes samlet
     @Transactional
-
-    public EstimateResponse calculateEstimate(EstimateRequest request){
+    public EstimateResponse calculateEstimate(EstimateRequest request) {
 
         JobType jobType =
                 jobTypeRepository.findById(request.getJobTypeId()).orElse(null);
-        if (jobType == null){
+
+        if (jobType == null) {
             return null;
         }
 
         List<TimeEstimate> timeEstimates =
                 timeEstimateRepository.findByJobTypeId(jobType.getId());
-        if (timeEstimates.isEmpty()){
+
+        if (timeEstimates.isEmpty()) {
             // fx elektriker og VVS - de skal ud og besigtige, så vi giver ingen pris
             return createInspectionResponse(jobType, request.getQuantity());
         }
 
         double hoursPerUnit = 0;
         double price = 0;
-        for (TimeEstimate timeEstimate : timeEstimates){
-            double hours = request.getQuantity() * timeEstimate.getHoursPerUnit();
+
+        for (TimeEstimate timeEstimate : timeEstimates) {
+
+            double hours = request.getQuantity()
+                    * timeEstimate.getHoursPerUnit();
 
             hoursPerUnit = hoursPerUnit + timeEstimate.getHoursPerUnit();
 
-            price = price + hours * timeEstimate.getTradeGroup().getHourlyRate();
+            price = price + hours
+                    * timeEstimate.getTradeGroup().getHourlyRate();
         }
 
         double hours = request.getQuantity() * hoursPerUnit;
 
         double factor = getFactorFromCompletedJobs(jobType.getId());
+
         hours = hours * factor;
         price = price * factor;
 
         // Beregner arbejdslønnen for hver faggruppe
-        List<WorkCost> workCosts = new ArrayList <>();
+        List<WorkCost> workCosts = new ArrayList<>();
 
         for (TimeEstimate timeEstimate : timeEstimates) {
 
@@ -105,19 +110,29 @@ public class EstimateService {
             workCosts.add(workCost);
         }
 
-        // Tilføjer 25 % moms til arbejdslønnen
-        double priceMin = price * 1.25;
-        // Tilføjer 15 % til maksimumsprisen, da prisen er vejledende
-        double priceMax = priceMin * 1.15;
+        // Tilføjer 25 % moms med præcis decimalregning
+        BigDecimal priceMin = BigDecimal.valueOf(price)
+                .multiply(BigDecimal.valueOf(1.25));
 
+        // Tilføjer 15 % til maksimumsprisen, da prisen er vejledende
+        BigDecimal priceMax = priceMin
+                .multiply(BigDecimal.valueOf(1.15));
 
         Estimate estimate = new Estimate();
+
         estimate.setJobType(jobType);
         estimate.setQuantity(request.getQuantity());
         estimate.setInputData(request.getInputData());
-        estimate.setPriceMin(Math.round(priceMin));
-        estimate.setPriceMax(Math.round(priceMax));
+
+        // Afrunder prisintervallet til hele kroner
+        estimate.setPriceMin(
+                priceMin.setScale(0, RoundingMode.HALF_UP).doubleValue());
+
+        estimate.setPriceMax(
+                priceMax.setScale(0, RoundingMode.HALF_UP).doubleValue());
+
         estimate.setCreatedAt(LocalDateTime.now());
+
         estimateRepository.save(estimate);
 
         // Gemmer lønopdelingen, så tidligere estimater ikke ændres
@@ -136,23 +151,29 @@ public class EstimateService {
 
         // Gem kundens svar på de guidede spørgsmål sammen med estimatet
         for (QuestionAnswer questionAnswer : request.getAnswers()) {
+
             EstimateAnswer estimateAnswer = new EstimateAnswer();
+
             estimateAnswer.setEstimate(estimate);
             estimateAnswer.setQuestion(questionAnswer.getQuestion());
             estimateAnswer.setAnswer(questionAnswer.getAnswer());
+
             estimateAnswerRepository.save(estimateAnswer);
         }
 
-
         EstimateResponse response = new EstimateResponse();
+
         response.setEstimateId(estimate.getId());
         response.setJobType(jobType.getTitle());
         response.setQuantity(request.getQuantity());
         response.setHours(Math.round(hours * 10) / 10.0);
-        response.setWorkingDays((int) Math.ceil(hours / HOURS_PER_WORKING_DAY));
+        response.setWorkingDays(
+                (int) Math.ceil(hours / HOURS_PER_WORKING_DAY));
+
         response.setPriceMin(estimate.getPriceMin());
         response.setPriceMax(estimate.getPriceMax());
-// Informerer kunden om, hvad estimatet dækker
+
+        // Informerer kunden om, hvad estimatet dækker
         response.setMessage("Estimatet er vejledende og ikke et bindende tilbud. " +
                 "Materialer er ikke medregnet.");
 
@@ -200,14 +221,18 @@ public class EstimateService {
         return factor;
     }
 
-    private EstimateResponse createInspectionResponse(JobType jobType, double quantity){
+    private EstimateResponse createInspectionResponse(
+            JobType jobType, double quantity) {
 
         EstimateResponse response = new EstimateResponse();
+
         response.setJobType(jobType.getTitle());
         response.setQuantity(quantity);
         response.setNeedsInspection(true);
-        response.setMessage("Vi kan ikke give et sikkert prisoverslag på denne opgave. " +
-                "Vi anbefaler en besigtigelse, så vi kan give dig en præcis pris.");
+
+        response.setMessage(
+                "Vi kan ikke give et sikkert prisoverslag på denne opgave. " +
+                        "Vi anbefaler en besigtigelse, så vi kan give dig en præcis pris.");
 
         return response;
     }

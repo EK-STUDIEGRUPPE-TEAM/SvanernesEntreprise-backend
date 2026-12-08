@@ -54,6 +54,27 @@ public class TimeEstimateService {
         return toResponse(timeEstimate);
     }
 
+    // Kontrollerer dubletter og forskellige måleenheder
+    public boolean hasConflictingTimeEstimate(TimeEstimateRequest request) {
+
+        List<TimeEstimate> timeEstimates =
+                timeEstimateRepository.findByJobTypeId(request.getJobTypeId());
+
+        for (TimeEstimate timeEstimate : timeEstimates) {
+
+            if (timeEstimate.getTradeGroup().getId()
+                    .equals(request.getTradeGroupId())) {
+                return true;
+            }
+
+            if (!request.getUnit().equals(timeEstimate.getUnit())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // Tilknytter en faggruppe og et tidsforbrug til en opgavetype
     public TimeEstimateResponse createTimeEstimate(TimeEstimateRequest request) {
 
