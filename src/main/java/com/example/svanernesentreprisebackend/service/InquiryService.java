@@ -5,6 +5,7 @@ import com.example.svanernesentreprisebackend.dto.InquiryRequest;
 import com.example.svanernesentreprisebackend.dto.InquiryResponse;
 import com.example.svanernesentreprisebackend.exception.EstimateAlreadyInUseException;
 import com.example.svanernesentreprisebackend.exception.EstimateNotFoundException;
+import com.example.svanernesentreprisebackend.exception.InquiryNotFoundException;
 import com.example.svanernesentreprisebackend.exception.JobTypeNotFoundException;
 import com.example.svanernesentreprisebackend.model.Estimate;
 import com.example.svanernesentreprisebackend.model.Inquiry;
@@ -96,6 +97,16 @@ public class InquiryService {
                 .stream()
                 .map(AdminInquiryResponse::from)
                 .toList();
+    }
 
+    public AdminInquiryResponse changeInquiryStatus (Long id, InquiryStatus inquiryStatus){
+
+        Inquiry inquiry = inquiryRepository.findById(id).orElseThrow(() -> new InquiryNotFoundException("Henvendelse kunne ikke findes."));
+
+        inquiry.setInquiryStatus(inquiryStatus);
+
+        inquiryRepository.save(inquiry);
+
+        return AdminInquiryResponse.from(inquiry);
     }
 }

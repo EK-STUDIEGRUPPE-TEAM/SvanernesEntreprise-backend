@@ -1,11 +1,7 @@
 package com.example.svanernesentreprisebackend.dto;
 
-import com.example.svanernesentreprisebackend.model.Admin;
 import com.example.svanernesentreprisebackend.model.Inquiry;
 import com.example.svanernesentreprisebackend.model.InquiryStatus;
-import com.example.svanernesentreprisebackend.model.Reference;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.time.LocalDateTime;
 
