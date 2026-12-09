@@ -12,7 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig {
+public class   SecurityConfig {
 
     private final UserDetailsService userDetailsService;
 
@@ -26,19 +26,6 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder(12);
     }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http){
-
-        return http
-                .csrf(Customizer -> Customizer.disable())
-                // Vi bruger cors fordi vores frontend og backend er seperat
-                .cors(Customizer.withDefaults())
-                .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/admin/**").authenticated()
-                        .anyRequest().permitAll())
-                .httpBasic(Customizer.withDefaults())
-                .build();
-    }
 
 
 }

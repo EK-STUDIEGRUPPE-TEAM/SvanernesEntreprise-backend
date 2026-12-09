@@ -1,6 +1,5 @@
 package com.example.svanernesentreprisebackend.model;
 
-import com.example.svanernesentreprisebackend.dto.ImageResponse;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -38,6 +37,6 @@ public class Reference {
     private boolean visible;
 
     @OneToMany(mappedBy = "reference", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("sortOrder asc ")
+    @OrderBy("sortOrder ASC")
     private List<Image> images = new ArrayList<>();
 }

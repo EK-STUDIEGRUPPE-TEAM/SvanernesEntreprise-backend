@@ -41,6 +41,9 @@ public class InitData implements CommandLineRunner {
     @Autowired
     private JobQuestionRepository jobQuestionRepository;
 
+    @Autowired
+    private ImageRepository imageRepository;
+
     // Login til test-admin. Kan overskrives med miljøvariablerne ADMIN_EMAIL og ADMIN_PASSWORD.
     // Standardværdierne er kun til lokal udvikling, fordi repoet er offentligt.
     @Value("${ADMIN_EMAIL:admin@svanerne.dk}")
@@ -96,12 +99,17 @@ public class InitData implements CommandLineRunner {
         // ... en linje pr. jobtype, se tabellen nedenfor
 
         // Referencer (tidligere udførte opgaver, vises på hjemmesiden)
-        createReference(klikgulv, "Nyt klikgulv i parcelhus",
+        Reference roskilde = createReference(klikgulv, "Nyt klikgulv i parcelhus",
                 "Klikgulv i eg lagt i stue og to værelser, i alt 68 m², inkl. nye fodlister.",
                 "Roskilde", 2025, true);
-        createReference(klikgulv, "Klikgulv i lejlighed",
+        addImage(roskilde, "/images/references/Reference1-foer.jpg", ImageType.BEFORE, 1);
+        addImage(roskilde, "/images/references/Reference1-efter.jpg", ImageType.AFTER, 2);
+
+        Reference frederiksberg = createReference(klikgulv, "Klikgulv i lejlighed",
                 "Gammelt tæppe fjernet og nyt klikgulv lagt på 55 m² med trinlydsunderlag.",
                 "Frederiksberg", 2024, true);
+        addImage(frederiksberg, "/images/references/Reference2-foer.jpg", ImageType.BEFORE, 1);
+        addImage(frederiksberg, "/images/references/Reference2-efter.jpg", ImageType.AFTER, 2);
     }
 
     // Opretter en admin, hvis der ikke allerede findes én med den email.
@@ -175,8 +183,8 @@ public class InitData implements CommandLineRunner {
 
     }
 
-    private void createReference(JobType jobType, String title, String description,
-                                 String city, int year, boolean visible) {
+    private Reference createReference(JobType jobType, String title, String description,
+                                String city, int year, boolean visible) {
         Reference reference = new Reference();
         reference.setJobType(jobType);
         reference.setTitle(title);
@@ -184,8 +192,27 @@ public class InitData implements CommandLineRunner {
         reference.setCity(city);
         reference.setYear(year);
         reference.setVisible(visible);
-        referenceRepository.save(reference);
+
+        return referenceRepository.save(reference);
+
     }
+
+    private void addImage(Reference reference, String filePath, ImageType imageType, int sortOrder){
+
+        Image image = new Image();
+        image.setFilePath(filePath);
+        image.setType(imageType);
+        image.setSortOrder(sortOrder);
+        image.setReference(reference);
+        reference.getImages().add(image);
+        imageRepository.save(image);
+
+
+
+    }
+
+
+
 
 
 
