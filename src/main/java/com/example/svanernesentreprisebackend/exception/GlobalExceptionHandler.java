@@ -72,6 +72,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Siden findes ikke.");
     }
 
+    // Når body ikke kan læses (fx request er tom eller JSON er ugyldig)
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<String> handleHttpMessageNotReadable(HttpMessageNotReadableException exception){
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Ugyldig forespørgsel. Tjek at alting er udfyldt korrekt.");
