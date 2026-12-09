@@ -6,7 +6,6 @@ import com.example.svanernesentreprisebackend.dto.QuestionAnswer;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 @Service
 public class ClarificationService {
@@ -63,12 +62,12 @@ public class ClarificationService {
         }
 
         // Meget kort beskrivelse uden svar: bed om mere
-        if (request.getDescription().trim().split("\\s+").length < 4) {
+        if (request.getDescription().trim().split(" ").length < 4) {
             askIfNotAsked(response, request, QUESTION_MORE_TEXT);
         }
 
         // Ingen tal i teksten betyder ingen størrelse
-        if (!text.matches(".*\\d.*")) {
+        if (!containsNumber(text)) {
             askIfNotAsked(response, request, QUESTION_SIZE);
         }
 
@@ -97,11 +96,21 @@ public class ClarificationService {
         response.getQuestions().add(question);
     }
 
+    // Del teksten op i ord og tjek om et af dem står på listen.
     // Hele ord, så fx "tag" ikke rammer "tagget" og "el" ikke rammer "eller"
     private boolean containsWord(String text, List<String> words) {
-        for (String word : words) {
-            Pattern pattern = Pattern.compile("\\b" + Pattern.quote(word) + "\\b", Pattern.UNICODE_CHARACTER_CLASS);
-            if (pattern.matcher(text).find()) {
+        for (String word : text.split("[^a-zæøå]+")) {
+            if (words.contains(word)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Står der et tal i teksten, fx "25 m²"?
+    private boolean containsNumber(String text) {
+        for (char c : text.toCharArray()) {
+            if (Character.isDigit(c)) {
                 return true;
             }
         }
