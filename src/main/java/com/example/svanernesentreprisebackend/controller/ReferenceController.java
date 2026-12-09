@@ -11,12 +11,7 @@ import java.util.List;
 @CrossOrigin
 public class ReferenceController {
 
-    private final ReferenceService referenceService;
-
-    public ReferenceController(ReferenceService referenceService) {
-        this.referenceService = referenceService;
-    }
-
+    private ReferenceService referenceService;
 
     @GetMapping
     public List<ReferenceResponse> getVisibleReferences() {
