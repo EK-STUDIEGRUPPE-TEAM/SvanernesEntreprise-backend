@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -46,6 +47,11 @@ public class GlobalExceptionHandler {
 
     // CONFLICT exceptions
 
+    @ExceptionHandler(EmailAlreadyInUseException.class)
+    public ResponseEntity<String> handleEmailAlreadyInUse(EmailAlreadyInUseException exception){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
+
     @ExceptionHandler(EstimateAlreadyInUseException.class)
     public ResponseEntity<String> handleEstimateAlreadyInUse(EstimateAlreadyInUseException exception){
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
@@ -65,6 +71,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<String> handleMaxUploadSize(MaxUploadSizeExceededException exception){
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Billederne er for store. Hvert billede må højst være 10 MB.");
+    }
+
+    // Når JSON'en ikke kan læses, fx en rolle der ikke findes
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<String> handleNotReadable(HttpMessageNotReadableException exception){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Ugyldige data. Tjek at alle felter er udfyldt korrekt.");
     }
 
     // Når der kaldes en adresse der ikke findes

@@ -22,6 +22,6 @@ public class AdminUserDetailsService implements UserDetailsService {
         // Hvis brugeren ikke findes kaster vi UsernameNotFoundException
         Admin admin = adminRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("Bruger ikke fundet."));
 
-        return User.withUsername(email).password(admin.getPasswordHash()).roles("ADMIN").build();
+        return User.withUsername(email).password(admin.getPasswordHash()).roles(admin.getRole().name()).build();
     }
 }
