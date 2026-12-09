@@ -34,12 +34,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
 
-    @ExceptionHandler(InquiryNotFoundException.class)
-    public ResponseEntity<String> handleInquiryNotFound(InquiryNotFoundException exception){
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
-    }
-
-
     // BAD REQUEST exceptions
 
     // For mange billeder, for store billeder eller filer der ikke er billeder
