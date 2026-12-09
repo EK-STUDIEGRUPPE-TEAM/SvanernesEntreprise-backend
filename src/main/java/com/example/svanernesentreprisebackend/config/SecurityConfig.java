@@ -20,6 +20,20 @@ public class   SecurityConfig {
         this.userDetailsService = userDetailsService;
     }
 
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http){
+
+        return http
+                .csrf(Customizer -> Customizer.disable())
+                // Vi bruger cors fordi vores frontend og backend er seperat
+                .cors(Customizer.withDefaults())
+                .authorizeHttpRequests(request -> request
+                        .requestMatchers("/api/admin/**").authenticated()
+                        .anyRequest().permitAll())
+                .httpBasic(Customizer.withDefaults())
+                .build();
+    }
+
     // Bruger BCrypt til at kryptere vores password. Hashes 12 gange
     @Bean
     public PasswordEncoder passwordEncoder(){
