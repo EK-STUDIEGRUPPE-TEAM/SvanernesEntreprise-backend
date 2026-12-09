@@ -8,6 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -33,6 +34,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
 
+    @ExceptionHandler(InquiryNotFoundException.class)
+    public ResponseEntity<String> handleInquiryNotFound(InquiryNotFoundException exception){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
+    }
+
+
+    // BAD REQUEST exceptions
+
+    // For mange billeder, for store billeder eller filer der ikke er billeder
+    @ExceptionHandler(InvalidAttachmentException.class)
+    public ResponseEntity<String> handleInvalidAttachment(InvalidAttachmentException exception){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
+    }
+
+
     // CONFLICT exceptions
 
     @ExceptionHandler(EstimateAlreadyInUseException.class)
@@ -48,6 +64,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleValidation(MethodArgumentNotValidException exception){
         String message = exception.getBindingResult().getFieldError().getDefaultMessage();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
+    }
+
+    // Spring afviser selv filer over 10 MB (se application.properties), før de når vores kode
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<String> handleMaxUploadSize(MaxUploadSizeExceededException exception){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Billederne er for store. Hvert billede må højst være 10 MB.");
     }
 
     // Når der kaldes en adresse der ikke findes

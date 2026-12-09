@@ -38,6 +38,8 @@ public class InitData implements CommandLineRunner {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private JobQuestionRepository jobQuestionRepository;
 
     // Login til test-admin. Kan overskrives med miljøvariablerne ADMIN_EMAIL og ADMIN_PASSWORD.
     // Standardværdierne er kun til lokal udvikling, fordi repoet er offentligt.
@@ -72,6 +74,19 @@ public class InitData implements CommandLineRunner {
         JobType el = createJobType("El-arbejde", "Elinstallation - kræver besigtigelse");
         JobType vvs = createJobType("VVS-arbejde", "VVS - kræver besigtigelse");
 
+        // Guidede spørgsmål - de afhænger af opgavetypen
+        createJobQuestion(klikgulv, "Hvor mange m² gulv skal der lægges?", 1);
+        createJobQuestion(klikgulv, "Skal det gamle gulv fjernes først?", 2);
+        createJobQuestion(klikgulv, "Hvilken etage ligger rummet på, og er der elevator?", 3);
+
+        createJobQuestion(el, "Hvad skal laves? (fx flytte stikkontakter, nye lamper)", 1);
+        createJobQuestion(el, "Hvor mange rum drejer det sig om?", 2);
+        createJobQuestion(el, "Er der fri adgang til huset i dagtimerne?", 3);
+
+        createJobQuestion(vvs, "Hvad skal laves? (fx nyt toilet, flytte håndvask)", 1);
+        createJobQuestion(vvs, "Hvilket rum drejer det sig om?", 2);
+        createJobQuestion(vvs, "Er der fri adgang til huset i dagtimerne?", 3);
+
         // Standardtider (timer pr. m²)
         createTimeEstimate(klikgulv, toemrer, "m²", 1.0);
         // ... en linje pr. jobtype, se tabellen nedenfor
@@ -100,7 +115,14 @@ public class InitData implements CommandLineRunner {
         admin.setPasswordHash(passwordEncoder.encode(adminPassword));
         adminRepository.save(admin);
     }
-
+      
+    private void createJobQuestion(JobType jobType, String text, int sortOrder) {
+        JobQuestion jobQuestion = new JobQuestion();
+        jobQuestion.setJobType(jobType);
+        jobQuestion.setText(text);
+        jobQuestion.setSortOrder(sortOrder);
+        jobQuestionRepository.save(jobQuestion);
+    }
 
     private TradeGroup createTradeGroup(String name, double hourlyRate) {
         TradeGroup tradeGroup = new TradeGroup();

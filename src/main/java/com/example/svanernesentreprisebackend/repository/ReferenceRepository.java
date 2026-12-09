@@ -15,5 +15,4 @@ public interface ReferenceRepository extends JpaRepository<Reference, Long> {
 
     Optional<Reference> findByIdAndVisibleIsTrue(Long id);
 
-
 }
