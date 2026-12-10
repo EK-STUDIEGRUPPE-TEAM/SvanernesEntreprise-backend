@@ -13,7 +13,8 @@ public record ReferenceResponse(
         int year,
         String jobTypeTitle,
         Long jobTypeId,
-        List<ImageResponse> images
+        List<ImageResponse> images,
+        boolean visible
 
 ) {
 
@@ -28,7 +29,10 @@ public record ReferenceResponse(
                 r.getYear(),
                 r.getJobType().getTitle(),
                 r.getJobType().getId(),
-                r.getImages().stream().map(ImageResponse::from).toList()
+                r.getImages().stream().map(ImageResponse::from).toList(),
+                r.isVisible()
+
+
         );
 
     }
