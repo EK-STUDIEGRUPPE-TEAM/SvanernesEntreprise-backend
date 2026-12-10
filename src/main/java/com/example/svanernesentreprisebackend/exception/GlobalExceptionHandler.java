@@ -45,6 +45,11 @@ public class GlobalExceptionHandler {
 
     // CONFLICT exceptions
 
+    @ExceptionHandler(EmailAlreadyInUseException.class)
+    public ResponseEntity<String> handleEmailAlreadyInUse(EmailAlreadyInUseException exception){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
+
     @ExceptionHandler(EstimateAlreadyInUseException.class)
     public ResponseEntity<String> handleEstimateAlreadyInUse(EstimateAlreadyInUseException exception){
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());

@@ -28,7 +28,10 @@ public class   SecurityConfig {
                 // Vi bruger cors fordi vores frontend og backend er seperat
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/admin/**").authenticated()
+                        // Kun ADMIN må oprette og se brugere
+                        .requestMatchers("/api/admin/users/**").hasRole("ADMIN")
+                        // Resten af admin-siden må både ADMIN og MEDARBEJDER se
+                        .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "MEDARBEJDER")
                         .anyRequest().permitAll())
                 .httpBasic(Customizer.withDefaults())
                 .build();

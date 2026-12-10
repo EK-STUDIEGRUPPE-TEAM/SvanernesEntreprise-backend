@@ -121,6 +121,7 @@ public class InitData implements CommandLineRunner {
         Admin admin = new Admin();
         admin.setEmail(adminEmail);
         admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+        admin.setRole(Role.ADMIN);
         adminRepository.save(admin);
     }
       

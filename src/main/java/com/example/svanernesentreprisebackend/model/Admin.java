@@ -20,5 +20,10 @@ public class Admin {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    // Rollen styrer, hvad brugeren må se og ændre
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
 
 }
