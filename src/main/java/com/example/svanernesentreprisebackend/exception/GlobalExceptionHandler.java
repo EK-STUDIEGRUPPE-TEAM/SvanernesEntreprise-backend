@@ -1,7 +1,6 @@
 package com.example.svanernesentreprisebackend.exception;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -11,10 +10,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 
     // NOT FOUND exceptions
@@ -31,6 +29,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InquiryNotFoundException.class)
     public ResponseEntity<String> handleInquiryNotFound(InquiryNotFoundException exception){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
+    }
+
+    @ExceptionHandler(ReferenceNotFoundException.class)
+    public ResponseEntity<String> handleReferenceNotFound(ReferenceNotFoundException exception){
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
 
@@ -86,7 +89,7 @@ public class GlobalExceptionHandler {
     // Generic catch all (Ingen gyldig handler fundet)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGeneric(Exception exception){
-        logger.error("Uventet fejl", exception);
+        log.error("Uventet fejl", exception);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Der opstod en uventet fejl. Prøv igen senere.");
     }
 

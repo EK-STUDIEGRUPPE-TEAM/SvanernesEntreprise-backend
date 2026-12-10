@@ -9,23 +9,18 @@ import com.example.svanernesentreprisebackend.model.JobType;
 import com.example.svanernesentreprisebackend.model.Reference;
 import com.example.svanernesentreprisebackend.repository.JobTypeRepository;
 import com.example.svanernesentreprisebackend.repository.ReferenceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
 public class ReferenceService {
 
+    @Autowired
+    private ReferenceRepository referenceRepository;
 
-    private final ReferenceRepository referenceRepository;
-
-    private final JobTypeRepository jobTypeRepository;
-
-
-    public ReferenceService(ReferenceRepository referenceRepository, JobTypeRepository jobTypeRepository) {
-
-        this.referenceRepository = referenceRepository;
-        this.jobTypeRepository = jobTypeRepository;
-    }
+    @Autowired
+    private JobTypeRepository jobTypeRepository;
 
 
     public List<ReferenceResponse> getAllVisibleReferences() {
