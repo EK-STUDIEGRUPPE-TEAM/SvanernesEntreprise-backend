@@ -29,12 +29,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
 
-
     @ExceptionHandler(InquiryNotFoundException.class)
     public ResponseEntity<String> handleInquiryNotFound(InquiryNotFoundException exception){
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
-
 
     // BAD REQUEST exceptions
 
@@ -73,16 +71,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Billederne er for store. Hvert billede må højst være 10 MB.");
     }
 
-    // Når JSON'en ikke kan læses, fx en rolle der ikke findes
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<String> handleNotReadable(HttpMessageNotReadableException exception){
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Ugyldige data. Tjek at alle felter er udfyldt korrekt.");
-    }
-
     // Når der kaldes en adresse der ikke findes
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<String> handleNoResourceFound(NoResourceFoundException exception){
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Siden findes ikke.");
+    }
+
+    // Når body ikke kan læses (fx request er tom eller JSON er ugyldig)
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<String> handleHttpMessageNotReadable(HttpMessageNotReadableException exception){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Ugyldig forespørgsel. Tjek at alting er udfyldt korrekt.");
     }
 
     // Generic catch all (Ingen gyldig handler fundet)

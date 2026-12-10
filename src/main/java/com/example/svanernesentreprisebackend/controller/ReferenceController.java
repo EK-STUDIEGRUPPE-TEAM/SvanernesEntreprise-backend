@@ -2,6 +2,7 @@ package com.example.svanernesentreprisebackend.controller;
 
 import com.example.svanernesentreprisebackend.dto.ReferenceResponse;
 import com.example.svanernesentreprisebackend.service.ReferenceService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,12 +12,9 @@ import java.util.List;
 @CrossOrigin
 public class ReferenceController {
 
-    private final ReferenceService referenceService;
 
-    public ReferenceController(ReferenceService referenceService) {
-        this.referenceService = referenceService;
-    }
-
+    @Autowired
+    private ReferenceService referenceService;
 
     @GetMapping
     public List<ReferenceResponse> getVisibleReferences() {
