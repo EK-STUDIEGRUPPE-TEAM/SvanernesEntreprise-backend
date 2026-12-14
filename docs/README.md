@@ -2,4 +2,4 @@
 
 ## UML-klassediagram
 
-![Klassediagram](docs/KlasseDiagram.webp)
+![Klassediagram](KlasseDiagram.png)
