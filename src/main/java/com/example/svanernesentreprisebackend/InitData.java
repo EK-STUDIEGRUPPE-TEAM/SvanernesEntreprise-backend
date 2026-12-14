@@ -72,7 +72,11 @@ public class InitData implements CommandLineRunner {
 
         // Opgavetyper
         JobType klikgulv = createJobType("Nyt klikgulv", "Nyt klikgulv på eksisterende, plant gulv");
-        // ... Gipsvæg, Gulvfliser i badeværelse, Maling af rum, Pudsning af væg, Fuldspartling
+        JobType gipsvaeg = createJobType("Gipsvæg", "Ny skillevæg med skelet, isolering og gips på begge sider");
+        JobType gulvfliser = createJobType("Gulvfliser i badeværelse", "Gamle fliser fjernes, og der lægges nye standardfliser");
+        JobType maling = createJobType("Maling af rum", "Vægge og loft males to gange. Angiv m² væg- og loftflade");
+        JobType pudsning = createJobType("Pudsning af væg", "Indvendig murstensvæg pudses til en jævn overflade");
+        JobType fuldspartling = createJobType("Fuldspartling", "Vægge fuldspartles, slibes og grundes, klar til maling");
 
         JobType el = createJobType("El-arbejde", "Elinstallation - kræver besigtigelse");
         JobType vvs = createJobType("VVS-arbejde", "VVS - kræver besigtigelse");
@@ -81,6 +85,26 @@ public class InitData implements CommandLineRunner {
         createJobQuestion(klikgulv, "Hvor mange m² gulv skal der lægges?", 1);
         createJobQuestion(klikgulv, "Skal det gamle gulv fjernes først?", 2);
         createJobQuestion(klikgulv, "Hvilken etage ligger rummet på, og er der elevator?", 3);
+
+        createJobQuestion(gipsvaeg, "Hvor mange m² væg skal der sættes op (længde × højde)?", 1);
+        createJobQuestion(gipsvaeg, "Skal der være dør eller elinstallationer i væggen?", 2);
+        createJobQuestion(gipsvaeg, "Skal væggen gøres klar til maling?", 3);
+
+        createJobQuestion(gulvfliser, "Hvor mange m² gulv skal der lægges fliser på?", 1);
+        createJobQuestion(gulvfliser, "Er der tegn på fugt i badeværelset?", 2);
+        createJobQuestion(gulvfliser, "Skal afløb eller indretning ændres?", 3);
+
+        createJobQuestion(maling, "Hvor mange m² væg og loft skal males?", 1);
+        createJobQuestion(maling, "Er væggene i god stand, eller skal de spartles eller slibes først?", 2);
+        createJobQuestion(maling, "Hvor høj er loftshøjden?", 3);
+
+        createJobQuestion(pudsning, "Hvor mange m² væg skal pudses?", 1);
+        createJobQuestion(pudsning, "Er der store revner eller meget ujævne områder?", 2);
+        createJobQuestion(pudsning, "Er der problemer med fugt i væggen?", 3);
+
+        createJobQuestion(fuldspartling, "Hvor mange m² væg skal fuldspartles?", 1);
+        createJobQuestion(fuldspartling, "Er der større skader på væggene?", 2);
+        createJobQuestion(fuldspartling, "Skal væggene også males bagefter?", 3);
 
         createJobQuestion(el, "Hvad skal laves? (fx flytte stikkontakter, nye lamper)", 1);
         createJobQuestion(el, "Hvor mange rum drejer det sig om?", 2);
@@ -91,12 +115,22 @@ public class InitData implements CommandLineRunner {
         createJobQuestion(vvs, "Er der fri adgang til huset i dagtimerne?", 3);
 
         // Standardtider (timer pr. m²)
+        // Fra kundeinterviewet: tømrer ca. 1 time pr. m², murer ca. 2 timer pr. m², maler 1 time pr. 2 m²
         createTimeEstimate(klikgulv, toemrer, "m²", 1.0);
-        // ... en linje pr. jobtype, se tabellen nedenfor
+        createTimeEstimate(gipsvaeg, toemrer, "m²", 1.0);
+        createTimeEstimate(gulvfliser, murer, "m²", 2.0);
+        createTimeEstimate(maling, maler, "m²", 0.5);
+        createTimeEstimate(pudsning, murer, "m²", 2.0);
+        createTimeEstimate(fuldspartling, maler, "m²", 0.5);
 
         // Tidligere opgaver: firmaets timer på de 6 scenarier fra interviewet
         createCompletedJob(klikgulv, "Klikgulv i værelse, 25 m²", 25, 30, 43500);
-        // ... en linje pr. jobtype, se tabellen nedenfor
+        createCompletedJob(gipsvaeg, "Skillevæg 4 × 2,4 m, 9,6 m²", 9.6, 20, 29250);
+        createCompletedJob(gulvfliser, "Gulvfliser i badeværelse, 8 m²", 8, 16, 16200);
+        // Rum på 5 × 5 m med 2,4 m loftshøjde: 48 m² vægge + 25 m² loft = 73 m²
+        createCompletedJob(maling, "Maling af værelse, vægge og loft, 73 m²", 73, 20, 15000);
+        createCompletedJob(pudsning, "Pudsning af murstensvæg, 30 m²", 30, 25, 20625);
+        createCompletedJob(fuldspartling, "Fuldspartling af vægge, 40 m²", 40, 30, 32250);
 
         // Referencer (tidligere udførte opgaver, vises på hjemmesiden)
         Reference roskilde = createReference(klikgulv, "Nyt klikgulv i parcelhus",
